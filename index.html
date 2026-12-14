@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS – The Student Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#6b8b57;--green-d:#3f5a35;--mint:#e6eed9;--sun:#d9bd82;--orange:#a8873f;--coral:#a9c294;--cream:#f8f2e2;--white:#fffdf6;--ink:#2f3a2a;--r:22px}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Nunito',sans-serif;color:var(--ink);background:var(--cream);min-height:100vh}
+#map{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1,h2,h3,.logo{font-family:'Baloo 2',cursive}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1050px;margin:0 auto;padding:20px}
+.view{display:none}.view.on{display:block}
+.back{background:var(--white);color:var(--green-d);font-weight:800;padding:10px 18px;border-radius:99px;box-shadow:0 4px 0 var(--coral);margin-bottom:18px}
+.back:hover{transform:translateY(-2px)}
+/* HOME */
+.hero{text-align:center;padding:30px 0 10px}
+.logo{font-size:clamp(64px,16vw,130px);font-weight:800;line-height:1;display:inline-flex;gap:4px}
+.logo span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.logo span:nth-child(1){color:var(--green)}.logo span:nth-child(2){color:var(--sun);animation-delay:.2s;transform:rotate(-6deg)}
+.logo span:nth-child(3){color:var(--orange);animation-delay:.4s}.logo span:nth-child(4){color:var(--green-d);animation-delay:.6s}
+.logo span:nth-child(5){color:var(--coral);animation-delay:.8s}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+.tag{font-size:1.15rem;font-weight:700;margin-top:10px;display:inline-block;background:var(--white);padding:6px 18px;border-radius:99px}
+.acro{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.acro span{background:var(--white);border-radius:99px;padding:6px 16px 6px 6px;font-weight:800;font-size:1rem;box-shadow:0 4px 0 var(--coral);display:inline-flex;align-items:center;gap:8px}
+.acro b{background:var(--c);color:#fff;font:800 1.15rem 'Baloo 2';width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.acro span:nth-child(odd){transform:rotate(-1.5deg)}.acro span:nth-child(even){transform:rotate(1.5deg)}
+.acro span:nth-child(2) b,.acro span:nth-child(5) b{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin:36px 0}
+.tile{border-radius:var(--r) 40px var(--r) 40px;padding:28px 22px;text-align:left;color:#fff;min-height:190px;box-shadow:0 8px 0 rgba(47,58,42,.18);transition:.2s;display:flex;flex-direction:column;justify-content:space-between;border:3px dashed rgba(255,253,246,.55)}
+.tile:nth-child(odd){transform:rotate(-1.5deg)}.tile:nth-child(even){transform:rotate(1.5deg)}
+.tile:hover{transform:rotate(0) translateY(-6px) scale(1.03)}
+.tile .ic{font-size:48px}.tile h2{font-size:1.7rem;line-height:1.1}.tile p{font-weight:700}
+.t1{background:var(--green)}.t2{background:var(--sun);color:var(--ink)}.t3{background:var(--green-d)}.t4{background:var(--coral);color:var(--ink)}
+h2.title{font-size:2.2rem;color:var(--green-d);display:inline-block;background:var(--white);padding:0 18px;border-radius:16px;margin-bottom:6px}
+.sub{display:inline-block;background:var(--white);padding:2px 14px;border-radius:99px;font-weight:700}
+/* ASPIRATIONS */
+.voice{font-size:clamp(2.2rem,7vw,4rem);font-weight:800;color:var(--green-d);transform:rotate(-2deg);display:inline-block;background:var(--white);padding:4px 22px;border-radius:20px;box-shadow:6px 6px 0 var(--sun);margin:6px 0 18px}
+.card{background:var(--white);border-radius:var(--r);padding:24px;box-shadow:0 6px 0 var(--coral)}
+label{font-weight:800;display:block;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:2px solid #d3dfc4;font:inherit;background:#fff}
+textarea{min-height:130px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 16px;border-radius:99px;background:var(--mint);color:var(--green-d);font-weight:800}
+.chip.on{background:var(--green-d);color:#fff}
+.btn{background:var(--green-d);color:#fff;font-weight:800;padding:13px 26px;border-radius:99px;box-shadow:0 5px 0 #263a1f;margin-top:18px;transition:.1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #263a1f}
+.btn.o{background:#7d6128;box-shadow:0 5px 0 #4f3c15}
+.btn.s{padding:7px 14px;margin:0;font-size:.85rem;box-shadow:0 3px 0 #263a1f}
+.ok{background:var(--mint);padding:16px;border-radius:16px;margin-top:16px;font-weight:800;color:var(--green-d)}
+.ok.bad{background:#f3e3c0;color:#6b4b10}
+/* MUSEUM */
+.museum{background:linear-gradient(#f1e6c8,#ebdcb5 78%,#b0916a 78%,#9c7e57);border-radius:var(--r);padding:36px 20px 50px;border:8px solid var(--white);box-shadow:0 8px 0 var(--coral)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:48px 28px;align-items:end}
+.exh{text-align:center;position:relative;padding-top:34px}
+.exh::before{content:"";position:absolute;top:0;left:50%;width:150px;height:130px;transform:translateX(-50%);background:linear-gradient(rgba(255,244,190,.75),transparent);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);pointer-events:none}
+.frame{background:#fff;padding:12px;border:12px solid #7a5a35;box-shadow:inset 0 0 0 3px #d9bd82,0 14px 18px rgba(0,0,0,.25);aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.exh:nth-child(3n+2) .frame{border-color:#b8933f;aspect-ratio:1}
+.exh:nth-child(3n) .frame{border-color:var(--green-d)}
+.frame img{width:100%;height:100%;object-fit:cover}
+.plaque{background:var(--white);display:inline-block;margin-top:14px;padding:8px 14px;border-radius:8px;box-shadow:0 3px 0 rgba(0,0,0,.15);max-width:100%}
+.plaque b{font-family:'Baloo 2';display:block;line-height:1.2}.plaque small{display:block}
+/* POSTERS */
+.tabs{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}
+.tab{flex:1;min-width:200px;padding:24px;border-radius:var(--r);font-family:'Baloo 2';font-size:1.6rem;font-weight:800;background:var(--white);color:var(--green-d);box-shadow:0 6px 0 var(--coral)}
+.tab.on{background:var(--green-d);color:#fff;box-shadow:0 6px 0 #263a1f}
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:24px;margin-top:20px}
+.poster{background:var(--white);border-radius:18px;padding:10px;box-shadow:0 6px 0 var(--coral);text-align:left;transition:.2s;position:relative;display:block;width:100%}
+.poster:hover{transform:rotate(-2deg) translateY(-6px)}
+.poster .pic{aspect-ratio:3/4;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-size:56px;text-align:center}
+.poster .pic img{width:100%;height:100%;object-fit:cover}
+.pic .pt{font:800 1.1rem 'Baloo 2';padding:0 10px;line-height:1.15}
+.poster h3{font-size:1.05rem;margin:8px 4px 0;line-height:1.2}
+.poster small{margin:0 4px;color:#5d6e53}
+.klik{position:absolute;top:-8px;right:-6px;background:#7d6128;color:#fff;font-weight:800;font-size:.75rem;padding:4px 10px;border-radius:99px;transform:rotate(8deg)}
+/* EVENTS */
+.evlist{display:grid;gap:22px;margin-top:20px}
+.ev{display:grid;grid-template-columns:110px 1fr;gap:18px;background:var(--white);border-radius:var(--r);padding:16px;box-shadow:0 6px 0 var(--coral);align-items:center}
+.date{background:var(--sun);color:var(--ink);border-radius:18px;text-align:center;padding:12px 4px;font-family:'Baloo 2';line-height:1}
+.date b{font-size:2.4rem;display:block}.ev:nth-child(even) .date{background:var(--green-d);color:#fff}
+.ev img{max-width:100%;border-radius:12px;margin-top:10px;max-height:240px}
+.empty{padding:30px;text-align:center;font-weight:800;background:var(--white);border-radius:16px}
+/* RECAP MAGAZINE */
+.mags{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px;margin-top:20px}
+.mag{display:block;width:100%;aspect-ratio:3/4;border-radius:6px 14px 14px 6px;position:relative;overflow:hidden;color:#fff;text-align:left;background:var(--c);box-shadow:8px 8px 0 var(--sun),0 12px 20px rgba(0,0,0,.18);transition:.2s;border-left:12px solid rgba(0,0,0,.2)}
+button.mag:hover{transform:rotate(-2deg) translateY(-6px)}
+.mag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mag::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.4),transparent 35%,rgba(0,0,0,.7))}
+.mag .mast{position:absolute;top:10px;left:0;right:0;text-align:center;z-index:2;font:800 2.1rem 'Baloo 2';letter-spacing:.14em;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.mag h3{position:absolute;bottom:14px;left:14px;right:14px;z-index:2;font-size:1.4rem;line-height:1.05}
+.mag h3 small{font:700 .85rem 'Nunito'}
+.mag .badge{position:absolute;z-index:2;top:62px;right:-6px;background:var(--sun);color:var(--ink);font:800 .9rem 'Baloo 2';padding:4px 14px;border-radius:99px;transform:rotate(8deg)}
+.mag.soon{background:#cdd8c0;color:var(--ink);box-shadow:8px 8px 0 var(--mint)}
+.mag.soon::after{display:none}
+.mbox.wide{max-width:900px;padding:0;background:var(--cream)}
+.wide .x{position:sticky;top:8px;display:block;margin:8px 8px -46px auto;z-index:5}
+.zine{overflow:hidden}
+.zcover{background:var(--c);color:#fff;padding:34px 28px 40px;text-align:center;position:relative}
+.zcover .mast{font:800 clamp(3rem,10vw,5rem)/1 'Baloo 2';letter-spacing:.14em}
+.zcover .mtag{font-weight:800;margin-top:4px}
+.zpic{width:min(320px,78%);margin:22px auto 18px;background:#fff;padding:10px;transform:rotate(-3deg);box-shadow:0 12px 24px rgba(0,0,0,.3);position:relative}
+.zpic::before,.pol::before{content:"";position:absolute;top:-12px;left:50%;width:76px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(217,189,130,.8)}
+.zpic img,.zpic .phd{width:100%;aspect-ratio:4/5;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:4rem;background:var(--mint)}
+.zcover h2{font-size:clamp(2rem,6vw,3rem);line-height:1.05}
+.stk{position:absolute;right:5%;bottom:18%;width:118px;height:118px;border-radius:50%;background:var(--sun);color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;font:800 .85rem/1.25 'Baloo 2';padding:10px;transform:rotate(12deg);box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.zpage{padding:34px 30px 10px}
+.zpage h3{font-size:clamp(1.6rem,4vw,2.2rem);color:var(--green-d);line-height:1.1;margin-bottom:14px}
+.zstory{column-count:2;column-gap:30px;line-height:1.6}
+.zstory p{margin-bottom:10px}
+.zstory p:first-child::first-letter{font:800 3.6rem/.8 'Baloo 2';float:left;margin:6px 8px 0 0;color:var(--orange)}
+.zq{background:var(--sun);color:var(--ink);font:800 clamp(1.3rem,4vw,1.9rem)/1.2 'Baloo 2';margin:26px 30px;padding:24px;text-align:center;transform:rotate(-1.5deg);border-radius:20px;box-shadow:7px 7px 0 var(--green-d)}
+.zgrid{padding:34px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:36px 26px}
+.pol{background:#fff;padding:10px 10px 14px;box-shadow:0 8px 16px rgba(0,0,0,.2);transform:rotate(calc(var(--rot)*1deg));position:relative;margin:0}
+.pol img,.pol .phd{width:100%;aspect-ratio:1;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--mint)}
+.pol figcaption{font:700 1.3rem 'Caveat',cursive;text-align:center;margin-top:8px}
+.zend{background:var(--green-d);color:#fff;text-align:center;padding:26px;font:800 1.2rem 'Baloo 2'}
+.phrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.phrow img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.x2{background:#a33a2a;color:#fff;width:32px;height:32px;border-radius:50%;flex:none}
+@media(min-width:700px){.pol:nth-child(5n+1){grid-column:span 2}.pol:nth-child(5n+1) img,.pol:nth-child(5n+1) .phd{aspect-ratio:16/10}}
+@media(max-width:640px){.zstory{column-count:1}.stk{width:90px;height:90px;font-size:.7rem}}
+/* ADMIN */
+.adminbar{display:none;background:var(--ink);color:#fff;padding:10px 20px;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+body.admin .adminbar{display:flex}
+.adm{display:none;gap:6px;margin-top:8px}body.admin .adm{display:flex}
+.adm button{background:var(--ink);color:#fff;padding:5px 10px;border-radius:8px;font-size:.78rem;font-weight:800}
+.adm .del{background:#a33a2a}
+.addbtn{display:none}body.admin .addbtn{display:inline-block}
+footer{text-align:center;padding:30px;font-size:.9rem;font-weight:700}
+footer span{background:var(--white);padding:6px 16px;border-radius:99px;display:inline-block}
+footer button{background:none;color:inherit;text-decoration:underline}
+/* MODAL */
+#modal{position:fixed;inset:0;background:rgba(40,55,35,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#modal.on{display:flex}
+.mbox{background:var(--white);border-radius:26px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:24px;position:relative}
+.x{position:absolute;top:12px;right:14px;background:var(--mint);width:38px;height:38px;border-radius:50%;font-weight:800;color:var(--green-d)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.split img,.split .pic{width:100%;border-radius:16px}
+.split .pic{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:#fff;font-size:70px;flex-direction:column;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0 18px}td,th{border-bottom:1px solid #e1ead4;padding:6px;text-align:left;vertical-align:top}
+@media(max-width:640px){.split{grid-template-columns:1fr}.ev{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- MAP BACKGROUND -->
+<svg id="map" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#6b8b57" stroke-opacity=".13" stroke-width="1"/></pattern></defs>
+ <rect width="1200" height="800" fill="#f8f2e2"/>
+ <rect width="1200" height="800" fill="url(#grid)"/>
+ <g fill="none" stroke="#6b8b57" stroke-opacity=".3" stroke-width="2">
+  <path d="M90 180C140 90 290 80 350 160C410 240 330 330 240 330C150 330 50 270 90 180Z"/>
+  <path d="M135 195C170 135 270 130 310 185C350 240 300 290 240 290C180 290 105 250 135 195Z"/>
+  <path d="M180 210C200 180 255 180 275 205C295 230 265 255 235 255C205 255 165 235 180 210Z"/>
+  <path d="M820 520C880 440 1020 440 1090 520C1150 590 1090 720 960 730C840 740 760 600 820 520Z"/>
+  <path d="M865 535C910 480 1010 485 1050 540C1090 595 1045 685 960 690C880 695 820 600 865 535Z"/>
+  <path d="M915 560C945 525 1000 535 1010 575C1020 620 980 645 945 640C910 635 890 595 915 560Z"/>
+  <path d="M480 640C540 600 640 620 660 690C680 760 580 800 510 780C440 760 430 680 480 640Z"/>
+  <path d="M520 665C560 640 620 650 630 695C640 735 585 760 545 745C505 730 495 690 520 665Z"/>
+ </g>
+ <path d="M-20 470C120 430 200 540 340 500S520 380 640 430 820 380 960 300 1120 160 1230 120" fill="none" stroke="#a9c294" stroke-opacity=".55" stroke-width="14" stroke-linecap="round"/>
+ <path d="M130 700C260 640 330 600 400 560S560 520 700 470 880 400 1010 230" fill="none" stroke="#a8873f" stroke-opacity=".6" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+ <g stroke="#a8873f" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"><path d="M994 214l32 32M1026 214l-32 32"/></g>
+ <g fill="#6b8b57" fill-opacity=".38">
+  <circle cx="420" cy="150" r="11"/><circle cx="445" cy="168" r="9"/><circle cx="398" cy="172" r="8"/>
+  <circle cx="720" cy="120" r="10"/><circle cx="745" cy="138" r="8"/>
+  <circle cx="260" cy="560" r="10"/><circle cx="284" cy="578" r="8"/><circle cx="238" cy="582" r="8"/>
+  <circle cx="1100" cy="380" r="10"/><circle cx="1124" cy="398" r="8"/>
+ </g>
+ <g transform="translate(1060 110)" fill="none" stroke="#3f5a35" stroke-opacity=".45" stroke-width="2">
+  <circle r="46"/><circle r="36" stroke-dasharray="3 5"/>
+  <path d="M0-58L10 0 0 58-10 0Z" fill="#6b8b57" fill-opacity=".35"/><path d="M-58 0L0-10 58 0 0 10Z" fill="#d9bd82" fill-opacity=".5"/>
+  <text y="-66" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="20" font-weight="800" fill="#3f5a35" stroke="none" fill-opacity=".6">N</text>
+ </g>
+</svg>
+
+<div class="adminbar"><b>Admin Mode</b>
+<button class="btn s" data-act="data">View aspirations &amp; sign-ups</button>
+<button class="btn s o" data-act="logout">Log out</button></div>
+
+<div class="wrap">
+<!-- HOME -->
+<section class="view on" id="home">
+ <div class="hero"><div class="logo" aria-label="ATLAS"><span>A</span><span>T</span><span>L</span><span>A</span><span>S</span></div>
+ <div class="acro" aria-label="All in one Tracker for Leagues (Competitions), Achievement &amp; Student Council Programs">
+  <span style="--c:var(--green)"><b>A</b>ll in one</span>
+  <span style="--c:var(--sun)"><b>T</b>racker for</span>
+  <span style="--c:var(--orange)"><b>L</b>eagues (Competitions)</span>
+  <span style="--c:var(--green-d)"><b>A</b>chievement &amp;</span>
+  <span style="--c:var(--coral)"><b>S</b>tudent Council Programs</span>
+ </div><br>
+ <p class="tag">Your map to everything student life. Pick a destination!</p></div>
+ <div class="tiles">
+  <button class="tile t1" data-go="aspirasi"><span class="ic">📣</span><div><h2>Aspirations</h2><p>Share your ideas and suggestions</p></div></button>
+  <button class="tile t2" data-go="prestasi"><span class="ic">🏛️</span><div><h2>Achievement Wall</h2><p>Our school's museum of wins</p></div></button>
+  <button class="tile t3" data-go="lomba"><span class="ic">🏆</span><div><h2>Competition Info</h2><p>Academic &amp; non-academic</p></div></button>
+  <button class="tile t4" data-go="event"><span class="ic">🗓️</span><div><h2>Next OSIS Event</h2><p>See what's coming up</p></div></button>
+ </div>
+</section>
+
+<!-- ASPIRATIONS -->
+<section class="view" id="aspirasi">
+ <button class="back" data-go="home">← Back</button><br>
+ <div class="voice">Your voice matters!</div>
+ <div class="card">
+  <p>Share a suggestion, a complaint, or a big idea. Leave your name blank if you'd like to stay anonymous.</p>
+  <label>What's it about?</label>
+  <div class="chips" id="kat"></div>
+  <label for="an">Your name (optional)</label><input id="an" maxlength="60">
+  <label for="ap">Your aspiration</label><textarea id="ap" placeholder="Write anything you like here..."></textarea>
+  <button class="btn o" data-act="sendAsp">Send your voice</button>
+  <div id="aspOk"></div>
+ </div>
+</section>
+
+<!-- ACHIEVEMENT WALL -->
+<section class="view" id="prestasi">
+ <button class="back" data-go="home">← Back</button><br>
+ <h2 class="title">Achievement Wall</h2><br><span class="sub">Welcome to our school's museum of achievements.</span>
+ <p><button class="btn s addbtn" data-act="add" data-t="prestasi">+ Add achievement</button></p><br>
+ <div class="museum"><div class="mgrid" id="pList"></div></div>
+</section>
+
+<!-- COMPETITIONS -->
+<section class="view" id="lomba">
+ <button class="back" data-go="home">← Back</button><br>
+ <h2 class="title">Competition Info</h2><br><span class="sub">Choose a category, then tap a poster to sign up.</span>
+ <div class="tabs"><button class="tab on" data-kat="akademik">📚 Academic</button><button class="tab" data-kat="non">🎨 Non-Academic</button></div>
+ <button class="btn s addbtn" data-act="add" data-t="lomba">+ Add competition</button>
+ <div class="posters" id="lList"></div>
+</section>
+
+<!-- EVENTS -->
+<section class="view" id="event">
+ <button class="back" data-go="home">← Back</button><br>
+ <h2 class="title">Next OSIS Event</h2><br><span class="sub">Mark your calendar and don't miss out!</span>
+ <p><button class="btn s addbtn" data-act="add" data-t="event">+ Add event</button></p>
+ <div class="evlist" id="eList"></div>
+ <br><h2 class="title" style="margin-top:34px">Event Recaps</h2><br><span class="sub">Relive the best moments. Tap a magazine to flip it open.</span>
+ <div class="mags" id="rList"></div>
+</section>
+</div>
+
+<footer><span>ATLAS · OSIS · Made with 💚 for all of us · <button data-act="login">Admin</button></span></footer>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* ====== SETTINGS: change the admin password here ====== */
+const ADMIN_PASS = 'atlas123';
+/* ====================================================== */
+const $ = s => document.querySelector(s);
+const KEY = 'atlas_db_v2';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const COLORS = ['#6b8b57','#3f5a35','#a8873f','#7f9a6c','#8a7a4a'];
+const colorOf = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}) : '';
+
+function seed() {
+  return {
+    lomba: [
+      {id:'l1', judul:'Math Olympiad', kat:'akademik', deadline:'2027-01-20', desc:'School-level selection for grades 10-12.', img:'', ic:'🧮'},
+      {id:'l2', judul:'Scientific Writing Contest', kat:'akademik', deadline:'2027-02-05', desc:'Theme: innovation for a greener campus.', img:'', ic:'🔬'},
+      {id:'l3', judul:'Inter-Class Futsal', kat:'non', deadline:'2027-01-30', desc:'Teams of up to 8 players.', img:'', ic:'⚽'},
+      {id:'l4', judul:'Poster Design Contest', kat:'non', deadline:'2027-02-12', desc:'Digital or hand-drawn, your choice.', img:'', ic:'🎨'}
+    ],
+    prestasi: [
+      {id:'p1', judul:'1st Place Science Olympiad', tahun:'2026', desc:'City level', img:''},
+      {id:'p2', judul:"2nd Place Girls' Basketball", tahun:'2026', desc:'Provincial level', img:''},
+      {id:'p3', judul:'Best Performer, School Choir', tahun:'2025', desc:'Student arts festival', img:''}
+    ],
+    event: [
+      {id:'e0', judul:'Welcome Back Day', tanggal:'2026-11-20', tempat:'Main courtyard', desc:'Games, snacks, and a big hello.', img:'', recap:{headline:'The courtyard was loud, and we loved it', story:'Nobody expected the tug-of-war to get that intense. Grade 10 took the first round, Grade 12 fought back with a surprise comeback, and the snack stand ran out of fries before noon.\nBy the afternoon, the whole courtyard was dancing to the OSIS playlist. Thanks to everyone who came, helped set up, and stayed to clean up.', quote:'Best first week of the semester!', photos:[]}},
+      {id:'e1', judul:'ATLAS Arts Night', tanggal:'2027-01-24', tempat:'School hall', desc:'Music, dance, and theatre performed by students.', img:''},
+      {id:'e2', judul:'Campus Clean-Up Day', tanggal:'2027-02-07', tempat:'Main field', desc:'Bring your energy and a pair of gloves!', img:''}
+    ],
+    aspirasi: [], daftar: []
+  };
+}
+let db = JSON.parse(localStorage.getItem(KEY) || 'null') || seed();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e) { alert('Storage is full. Delete old items or use fewer or smaller photos.'); return false; } };
+let admin = sessionStorage.getItem('atlas_admin') === '1';
+let recapPhotos = [];
+let kat = 'akademik', aspKat = 'Facilities', pendingImg = null;
+document.body.classList.toggle('admin', admin);
+
+function go(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  render(); window.scrollTo({top: 0});
+}
+const adm = (t, id) => `<div class="adm"><button data-act="edit" data-t="${t}" data-id="${id}">Edit / change poster</button><button class="del" data-act="del" data-t="${t}" data-id="${id}">Delete</button></div>`;
+const pic = x => x.img ? `<img src="${x.img}" alt="${esc(x.judul)}">` : `<div class="pt">${x.ic || '⭐'}<br>${esc(x.judul)}</div>`;
+
+function render() {
+  $('#kat').innerHTML = ['Facilities','Activities','Academics','Other'].map(k => `<button class="chip ${k === aspKat ? 'on' : ''}" data-k="${k}">${k}</button>`).join('');
+  $('#pList').innerHTML = db.prestasi.map(p => `<div class="exh"><div class="frame">${p.img ? `<img src="${p.img}" alt="${esc(p.judul)}">` : `<div style="text-align:center;font-size:56px">🏅<div class="pt" style="font-size:1rem;color:var(--green-d)">${esc(p.judul)}</div></div>`}</div>
+    <div class="plaque"><b>${esc(p.judul)}</b><small>${esc(p.tahun)} · ${esc(p.desc)}</small></div>${adm('prestasi', p.id)}</div>`).join('') || '<p class="empty">The museum is still empty.</p>';
+  const ls = db.lomba.filter(l => l.kat === kat);
+  $('#lList').innerHTML = ls.map(l => `<div><button class="poster" data-act="open" data-id="${l.id}"><span class="klik">Sign up!</span>
+    <div class="pic" style="background:${colorOf(l.id)}">${pic(l)}</div><h3>${esc(l.judul)}</h3><small>Register by ${fmt(l.deadline)}</small></button>${adm('lomba', l.id)}</div>`).join('') || '<p class="empty">No competitions in this category yet.</p>';
+  const t0 = today();
+  const up = db.event.filter(e => e.tanggal >= t0).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+  const past = db.event.filter(e => e.tanggal < t0).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  $('#eList').innerHTML = up.map(e => { const d = new Date(e.tanggal + 'T00:00:00');
+    return `<div class="ev"><div class="date"><b>${d.getDate()}</b>${d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</div>
+    <div><h3>${esc(e.judul)}</h3><p>📍 ${esc(e.tempat)}</p><p>${esc(e.desc)}</p>${e.img ? `<img src="${e.img}" alt="${esc(e.judul)}">` : ''}${adm('event', e.id)}</div></div>`; }).join('') || '<p class="empty">No upcoming events yet. Stay tuned!</p>';
+  $('#rList').innerHTML = past.map(e => { const ph = (e.recap && e.recap.photos) || [];
+    const body = e.recap
+      ? `<button class="mag" style="--c:${colorOf(e.id)}" data-act="mag" data-id="${e.id}" aria-label="Open recap: ${esc(e.judul)}">${ph[0] ? `<img src="${ph[0].src}" alt="">` : ''}<span class="mast">ATLAS</span><span class="badge">Recap!</span><h3>${esc(e.judul)}<br><small>${fmt(e.tanggal)}</small></h3></button>`
+      : `<div class="mag soon"><span class="mast" style="opacity:.45">ATLAS</span><h3>${esc(e.judul)}<br><small>Recap coming soon 📸</small></h3></div>`;
+    return `<div>${body}<div class="adm"><button data-act="recap" data-id="${e.id}">${e.recap ? 'Edit recap' : 'Add recap'}</button>${e.recap ? `<button class="del" data-act="delrecap" data-id="${e.id}">Delete recap</button>` : ''}</div>${adm('event', e.id)}</div>`; }).join('') || '<p class="empty">No recaps yet. Past events will show up here.</p>';
+}
+
+const openModal = (h, cls = '') => { $('#mbox').className = 'mbox ' + cls; $('#mbox').innerHTML = `<button class="x" data-act="close" aria-label="Close">✕</button>` + h; $('#modal').classList.add('on'); };
+const closeModal = () => { $('#modal').classList.remove('on'); pendingImg = null; recapPhotos = []; };
+
+function openLomba(id) {
+  const l = db.lomba.find(x => x.id === id);
+  openModal(`<div class="split"><div>${l.img ? `<img src="${l.img}" alt="${esc(l.judul)}">` : `<div class="pic" style="background:${colorOf(l.id)}">${pic(l)}</div>`}</div>
+  <div><h2 class="title" style="font-size:1.7rem">${esc(l.judul)}</h2><p>${esc(l.desc)}</p><p><b>Register by:</b> ${fmt(l.deadline)}</p>
+  <label for="rn">Full name</label><input id="rn" maxlength="80">
+  <label for="rk">Class</label><input id="rk" placeholder="e.g. Grade 11-B" maxlength="20">
+  <label for="rt">Phone / WhatsApp number</label><input id="rt" type="tel" inputmode="tel" maxlength="20">
+  <button class="btn o" data-act="reg" data-id="${l.id}">Sign up now</button><div id="regOk"></div></div></div>`);
+}
+
+const FIELDS = {
+  lomba: [['judul','Competition name'],['kat','Category','select',[['akademik','Academic'],['non','Non-Academic']]],['deadline','Registration deadline','date'],['desc','Description','textarea']],
+  prestasi: [['judul','Achievement title'],['tahun','Year'],['desc','Details (level, winners, etc.)','textarea']],
+  event: [['judul','Event name'],['tanggal','Date','date'],['tempat','Location'],['desc','Description','textarea']]
+};
+const NAMES = {lomba:'competition', prestasi:'achievement', event:'event'};
+function openForm(t, id) {
+  const it = id ? db[t].find(x => x.id === id) : {};
+  const f = FIELDS[t].map(([k, lb, ty, op]) => {
+    const v = esc(it[k] || (k === 'kat' ? kat : ''));
+    const inp = ty === 'select' ? `<select id="f_${k}">${op.map(o => `<option value="${o[0]}" ${o[0] === v ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`
+      : ty === 'textarea' ? `<textarea id="f_${k}">${v}</textarea>` : `<input id="f_${k}" type="${ty || 'text'}" value="${v}">`;
+    return `<label for="f_${k}">${lb}</label>${inp}`; }).join('');
+  pendingImg = it.img || '';
+  openModal(`<h2 class="title" style="font-size:1.6rem">${id ? 'Edit' : 'Add'} ${NAMES[t]}</h2>${f}
+  <label for="f_img">Poster / image (choose from your gallery or computer)</label><input id="f_img" type="file" accept="image/*">
+  <p id="prev">${pendingImg ? `<img src="${pendingImg}" style="max-height:160px;border-radius:10px;margin-top:8px">` : ''}</p>
+  <button class="btn" data-act="saveItem" data-t="${t}" data-id="${id || ''}">Save</button>`);
+  $('#f_img').onchange = e => shrink(e.target.files[0]);
+}
+function shrink(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => {
+    const s = Math.min(1, 800 / im.width), c = document.createElement('canvas');
+    c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    pendingImg = c.toDataURL('image/jpeg', .78);
+    $('#prev').innerHTML = `<img src="${pendingImg}" style="max-height:160px;border-radius:10px;margin-top:8px">`; };
+    im.src = r.result; };
+  r.readAsDataURL(file);
+}
+
+function csv(rows, name) {
+  const t = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], {type:'text/csv'})); a.download = name; a.click();
+}
+function showData() {
+  openModal(`<h2 class="title" style="font-size:1.6rem">Aspirations (${db.aspirasi.length})</h2>
+  <table><tr><th>Time</th><th>Category</th><th>From</th><th>Message</th></tr>${db.aspirasi.map(a => `<tr><td>${esc(a.waktu)}</td><td>${esc(a.kat)}</td><td>${esc(a.nama)}</td><td>${esc(a.isi)}</td></tr>`).join('')}</table>
+  <h2 class="title" style="font-size:1.6rem">Competition sign-ups (${db.daftar.length})</h2>
+  <table><tr><th>Competition</th><th>Name</th><th>Class</th><th>Phone</th></tr>${db.daftar.map(d => `<tr><td>${esc(d.lomba)}</td><td>${esc(d.nama)}</td><td>${esc(d.kelas)}</td><td>${esc(d.telp)}</td></tr>`).join('')}</table>
+  <button class="btn s" data-act="csvA">Download aspirations (CSV)</button> <button class="btn s" data-act="csvD">Download sign-ups (CSV)</button>`);
+}
+
+const today = () => new Date().toLocaleDateString('en-CA');
+const toData = file => new Promise(res => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+  const s = Math.min(1, 700 / im.width), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s;
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); }; im.src = r.result; }; r.readAsDataURL(file); });
+function drawPh() {
+  $('#phs').innerHTML = recapPhotos.map((p, i) => `<div class="phrow"><img src="${p.src}" alt=""><input data-cap="${i}" value="${esc(p.cap)}" placeholder="Caption (optional)" maxlength="80"><button class="x2" data-act="rmph" data-id="${i}" aria-label="Remove photo">✕</button></div>`).join('') || '<p class="empty">No photos yet.</p>';
+}
+function openRecapForm(id) {
+  const e = db.event.find(x => x.id === id), r = e.recap || {};
+  recapPhotos = (r.photos || []).map(p => ({...p}));
+  openModal(`<h2 class="title" style="font-size:1.5rem">Recap: ${esc(e.judul)}</h2>
+  <label for="rh">Headline</label><input id="rh" maxlength="90" placeholder="e.g. The night the hall lit up" value="${esc(r.headline)}">
+  <label for="rs">Story (press Enter for a new paragraph)</label><textarea id="rs">${esc(r.story)}</textarea>
+  <label for="rq">Pull quote (optional)</label><input id="rq" maxlength="100" value="${esc(r.quote)}">
+  <label for="rp">Photos (up to 8, the first one becomes the cover)</label><input id="rp" type="file" multiple accept="image/*">
+  <div id="phs"></div><button class="btn" data-act="saveRecap" data-id="${id}">Publish recap</button>`);
+  drawPh();
+  $('#rp').onchange = async ev => { for (const f of [...ev.target.files]) { if (recapPhotos.length >= 8) { alert('Max 8 photos per recap.'); break; } recapPhotos.push({src: await toData(f), cap: ''}); } ev.target.value = ''; drawPh(); };
+}
+function openMag(id) {
+  const e = db.event.find(x => x.id === id), r = e && e.recap; if (!r) return;
+  const ph = r.photos || [], rots = [-3, 2, -1.5, 3, -2, 1.5, -2.5, 2.5];
+  const paras = (r.story || '').split(/\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+  const items = ph.length ? ph.map(p => ({src: p.src, cap: p.cap})) : [{ic:'📸', cap:'Photos coming soon'}, {ic:'🎉', cap:'Good times'}, {ic:'🎶', cap:'Good vibes'}];
+  const pols = items.map((p, i) => `<figure class="pol" style="--rot:${rots[i % 8]}">${p.src ? `<img src="${p.src}" alt="${esc(p.cap || e.judul)}">` : `<div class="phd">${p.ic}</div>`}${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ''}</figure>`).join('');
+  openModal(`<article class="zine"><header class="zcover" style="--c:${colorOf(e.id)}"><div class="mast">ATLAS</div><p class="mtag">The student council recap</p>
+  <div class="zpic">${ph[0] ? `<img src="${ph[0].src}" alt="${esc(e.judul)}">` : '<div class="phd">📸</div>'}</div>
+  <h2>${esc(e.judul)}</h2><div class="stk">${fmt(e.tanggal)}<br>📍 ${esc(e.tempat)}</div></header>
+  <section class="zpage"><h3>${esc(r.headline || e.judul)}</h3><div class="zstory">${paras}</div></section>
+  ${r.quote ? `<blockquote class="zq">“${esc(r.quote)}”</blockquote>` : ''}
+  <section class="zgrid">${pols}</section>
+  <footer class="zend">Thanks for being part of it 💚 See you at the next one!</footer></article>`, 'wide');
+}
+document.addEventListener('input', e => { if (e.target.dataset.cap !== undefined) recapPhotos[+e.target.dataset.cap].cap = e.target.value; });
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+  const k = e.target.closest('[data-k]'); if (k) { aspKat = k.dataset.k; return render(); }
+  const tb = e.target.closest('[data-kat]'); if (tb) { kat = tb.dataset.kat; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === tb)); return render(); }
+  if (e.target.id === 'modal') return closeModal();
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const {act, t, id} = b.dataset;
+  if (act === 'mag') openMag(id);
+  else if (act === 'recap') openRecapForm(id);
+  else if (act === 'rmph') { recapPhotos.splice(+id, 1); drawPh(); }
+  else if (act === 'delrecap') { if (confirm('Delete this recap?')) { delete db.event.find(x => x.id === id).recap; save(); render(); } }
+  else if (act === 'saveRecap') {
+    const ev = db.event.find(x => x.id === id), headline = $('#rh').value.trim();
+    if (!headline && !recapPhotos.length) return alert('Add a headline or at least one photo.');
+    ev.recap = {headline, story: $('#rs').value.trim(), quote: $('#rq').value.trim(), photos: recapPhotos};
+    if (!save()) return; closeModal(); render();
+  }
+  else if (act === 'close') closeModal();
+  else if (act === 'open') openLomba(id);
+  else if (act === 'add') openForm(t);
+  else if (act === 'edit') openForm(t, id);
+  else if (act === 'del') { if (confirm('Delete this item?')) { db[t] = db[t].filter(x => x.id !== id); save(); render(); } }
+  else if (act === 'saveItem') {
+    const o = id ? db[t].find(x => x.id === id) : {id: uid()};
+    FIELDS[t].forEach(([key]) => o[key] = $('#f_' + key).value.trim());
+    if (!o.judul) return alert('A title is required.');
+    o.img = pendingImg || '';
+    if (!id) db[t].push(o); save(); closeModal(); render();
+  }
+  else if (act === 'sendAsp') {
+    const isi = $('#ap').value.trim(); if (!isi) return $('#aspOk').innerHTML = '<div class="ok bad">Write your aspiration first 😊</div>';
+    db.aspirasi.push({waktu: new Date().toLocaleString('en-GB'), kat: aspKat, nama: $('#an').value.trim() || 'Anonymous', isi}); save();
+    $('#ap').value = ''; $('#an').value = ''; $('#aspOk').innerHTML = '<div class="ok">🎉 Thank you! Your voice has reached the OSIS.</div>';
+  }
+  else if (act === 'reg') {
+    const n = $('#rn').value.trim(), kl = $('#rk').value.trim(), tp = $('#rt').value.trim();
+    if (!n || !kl || !/^[0-9+\-\s]{8,16}$/.test(tp)) return $('#regOk').innerHTML = '<div class="ok bad">Please fill in your name, class, and a valid phone number.</div>';
+    const l = db.lomba.find(x => x.id === id);
+    db.daftar.push({lomba: l.judul, nama: n, kelas: kl, telp: tp, waktu: new Date().toLocaleString('en-GB')}); save();
+    $('#regOk').innerHTML = `<div class="ok">✅ All set, ${esc(n)}! You're signed up for ${esc(l.judul)}.</div>`;
+  }
+  else if (act === 'login') { const p = prompt('Admin password:'); if (p === ADMIN_PASS) { admin = true; sessionStorage.setItem('atlas_admin', '1'); document.body.classList.add('admin'); } else if (p !== null) alert('Wrong password.'); }
+  else if (act === 'logout') { admin = false; sessionStorage.removeItem('atlas_admin'); document.body.classList.remove('admin'); }
+  else if (act === 'data') showData();
+  else if (act === 'csvA') csv([['Time','Category','Name','Message'], ...db.aspirasi.map(a => [a.waktu, a.kat, a.nama, a.isi])], 'aspirations.csv');
+  else if (act === 'csvD') csv([['Competition','Name','Class','Phone','Time'], ...db.daftar.map(d => [d.lomba, d.nama, d.kelas, d.telp, d.waktu])], 'signups.csv');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+render();
+</script>
+</body>
+</html>
